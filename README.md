@@ -27,7 +27,6 @@ The owner of a post gets a private edit link to mark it **Being built**, **Solve
 
 ## Screenshots
 
-> Screenshots use sample data.
 
 <table>
   <tr>
