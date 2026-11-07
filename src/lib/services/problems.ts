@@ -58,3 +58,42 @@ export async function getProblemById(id: string): Promise<ProblemDetails | null>
     updatedAt: problem.updatedAt.toISOString(),
   };
 }
+
+export interface ProblemSummary {
+  _id: string;
+  name: string;
+  contactType: 'email' | 'phone' | 'instagram';
+  contact: string;
+  category: string;
+  title: string;
+  description: string;
+  status: 'active' | 'building' | 'solved' | 'closed';
+  votes: number;
+  commentCount: number;
+  createdAt: string;
+}
+
+/** Most-voted problems, used by the home page hero and Top 10 rail. */
+export async function getTopProblems(limit = 10): Promise<ProblemSummary[]> {
+  await connectDB();
+
+  const rows = await Problem.find({ status: { $ne: 'closed' } })
+    .select('name contactType contact category title description status votes commentCount createdAt')
+    .sort({ votes: -1, commentCount: -1, createdAt: -1 })
+    .limit(limit)
+    .lean<ProblemLean[]>();
+
+  return rows.map((p) => ({
+    _id: p._id.toString(),
+    name: p.name,
+    contactType: p.contactType,
+    contact: p.contact,
+    category: p.category,
+    title: p.title,
+    description: p.description,
+    status: p.status,
+    votes: p.votes,
+    commentCount: p.commentCount,
+    createdAt: p.createdAt.toISOString(),
+  }));
+}

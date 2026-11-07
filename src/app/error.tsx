@@ -3,41 +3,21 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 
-export default function Error({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     console.error(error);
   }, [error]);
 
   return (
-    <div
-      className="min-h-screen flex items-center justify-center px-4"
-      style={{ background: '#090b14' }}
-    >
-      <div className="glass-card p-10 text-center max-w-md">
-        <p className="text-5xl mb-4">⚠️</p>
-        <h2 className="text-2xl font-bold mb-3" style={{ color: '#FFFFFF' }}>
-          Something went wrong
-        </h2>
-        <p className="text-sm mb-8" style={{ color: '#6B7280' }}>
-          {error.message || 'An unexpected error occurred. Please try again.'}
-        </p>
-        <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <button
-            onClick={reset}
-            className="glass-button-primary px-6 py-3 rounded-xl text-sm font-semibold"
-          >
-            Try Again
-          </button>
-          <Link href="/" className="glass-button px-6 py-3 rounded-xl text-sm font-semibold">
-            Go Home
-          </Link>
-        </div>
+    <div className="mx-auto max-w-3xl px-4 py-24 sm:px-6 md:py-32">
+      <h1 className="text-[clamp(2.4rem,6vw,4.5rem)] font-extrabold">Something went wrong.</h1>
+      <p className="mt-4 text-lg text-ink-80">
+        The page hit an error. Try again, and if it keeps happening, tell us on the bug report page.
+      </p>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <button type="button" onClick={reset} className="btn btn-ink">Try again</button>
+        <Link href="/report-issue" className="btn btn-line">Report a bug</Link>
+        <Link href="/" className="btn btn-line">Go to home</Link>
       </div>
     </div>
   );

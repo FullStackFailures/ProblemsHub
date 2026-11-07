@@ -1,12 +1,12 @@
 {
   "name": "ProblemsHub",
   "short_name": "ProblemsHub",
-  "description": "Discover Problems. Build Solutions.",
+  "description": "Real problems, voted on, ready to be built.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a0f0a",
-  "theme_color": "#10B981",
-  "orientation": "portrait-primary",
+  "background_color": "#FFC800",
+  "theme_color": "#FFC800",
+  "orientation": "any",
   "icons": [
     {
       "src": "/publicicon-192.png",
@@ -21,28 +21,9 @@
       "purpose": "any"
     }
   ],
-  "categories": ["productivity", "social"],
-  "screenshots": [
-    {
-      "src": "/screenshot-mobile1.png",
-      "sizes": "1080x1920",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "ProblemsHub Mobile Home"
-    },
-    {
-      "src": "/screenshot-mobile-2.png",
-      "sizes": "1080x1920",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "Browse Problems"
-    },
-    {
-      "src": "/screenshot-desktop.png",
-      "sizes": "1920x1080",
-      "type": "image/png",
-      "form_factor": "wide",
-      "label": "ProblemsHub Desktop View"
-    }
-  ]
+  "categories": [
+    "productivity",
+    "social"
+  ],
+  "screenshots": []
 }

@@ -1,126 +1,59 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import { ThumbsUp } from 'lucide-react';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import { useVote } from './useVote';
 
 interface VoteButtonProps {
   problemId: string;
   initialVotes: number;
-  size?: 'sm' | 'lg';
+  /** pill: compact vertical control for list rows. panel: large control for the detail page. */
+  variant?: 'pill' | 'panel';
 }
 
-export default function VoteButton({ problemId, initialVotes, size = 'lg' }: VoteButtonProps) {
-  const [votes, setVotes] = useState(initialVotes);
-  const [voted, setVoted] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [fingerprint, setFingerprint] = useState<string>('');
+export default function VoteButton({ problemId, initialVotes, variant = 'panel' }: VoteButtonProps) {
+  const { votes, voted, justVoted, voting, vote } = useVote(problemId, initialVotes);
 
-  useEffect(() => {
-    // Check localStorage for prior vote
-    const key = `voted_${problemId}`;
-    if (localStorage.getItem(key)) setVoted(true);
-
-    // Load fingerprint
-    const loadFp = async () => {
-      try {
-        const FingerprintJS = (await import('@fingerprintjs/fingerprintjs')).default;
-        const fp = await FingerprintJS.load();
-        const result = await fp.get();
-        setFingerprint(result.visitorId);
-      } catch {
-        setFingerprint(Math.random().toString(36).substring(2));
-      }
-    };
-    loadFp();
-  }, [problemId]);
-
-  const handleVote = async () => {
-    if (voted || loading || !fingerprint) return;
-    setLoading(true);
-
-    try {
-      const res = await fetch(`/api/problems/${problemId}/vote`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fingerprint }),
-      });
-      const data = await res.json();
-
-      if (data.success) {
-        setVotes(data.data.votes);
-        setVoted(true);
-        localStorage.setItem(`voted_${problemId}`, '1');
-      } else if (data.error?.includes('already voted')) {
-        setVoted(true);
-        localStorage.setItem(`voted_${problemId}`, '1');
-      }
-    } catch (err) {
-      console.error('Vote error:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (size === 'lg') {
+  if (variant === 'pill') {
     return (
       <button
-        onClick={handleVote}
-        disabled={voted || loading}
-        className="w-full glass-card p-5 flex items-center gap-4 transition-all duration-300 text-left"
-        style={{
-          border: voted
-            ? '1px solid rgba(139,92,246,0.6)'
-            : '1px solid rgba(139,92,246,0.2)',
-          background: voted
-            ? 'rgba(139,92,246,0.12)'
-            : 'rgba(139,92,246,0.05)',
-          cursor: voted ? 'default' : 'pointer',
-        }}
+        type="button"
+        onClick={vote}
+        disabled={voted || voting}
+        aria-pressed={voted}
+        aria-label={voted ? `You said me too. ${votes} people so far` : `Me too. ${votes} people so far`}
+        className={`relative z-10 flex h-[68px] w-14 shrink-0 flex-col items-center justify-center rounded-xl border-2 border-ink transition-colors ${
+          voted ? 'bg-taxi' : 'bg-white hover:bg-taxi-soft'
+        } ${voted ? 'cursor-default' : ''}`}
       >
-        <div
-          className="flex items-center justify-center w-14 h-14 rounded-xl flex-shrink-0"
-          style={{
-            background: voted ? 'rgba(139,92,246,0.2)' : 'rgba(139,92,246,0.08)',
-            border: '1px solid rgba(139,92,246,0.3)',
-          }}
-        >
-          {loading ? (
-            <LoadingSpinner size={24} />
-          ) : (
-            <ThumbsUp
-              className="w-6 h-6"
-              style={{ color: voted ? '#A78BFA' : '#6B7280' }}
-              fill={voted ? '#A78BFA' : 'none'}
-            />
-          )}
-        </div>
-        <div>
-          <div className="text-2xl font-bold" style={{ color: voted ? '#A78BFA' : '#FFFFFF' }}>
-            {votes}
-          </div>
-          <div className="text-sm" style={{ color: voted ? '#A78BFA' : '#6B7280' }}>
-            {voted ? 'You voted for this!' : 'This problem affects me too!'}
-          </div>
-        </div>
+        {voting ? <LoadingSpinner size={16} /> : <ThumbsUp className="h-4 w-4" fill={voted ? '#0E1B4D' : 'none'} />}
+        <span className="mt-0.5 font-display text-lg font-extrabold leading-none tabular-nums">{votes}</span>
       </button>
     );
   }
 
   return (
-    <button
-      onClick={handleVote}
-      disabled={voted || loading}
-      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all"
-      style={{
-        background: voted ? 'rgba(139,92,246,0.15)' : 'rgba(139,92,246,0.08)',
-        border: `1px solid ${voted ? 'rgba(139,92,246,0.5)' : 'rgba(139,92,246,0.2)'}`,
-        color: voted ? '#A78BFA' : '#6B7280',
-        cursor: voted ? 'default' : 'pointer',
-      }}
-    >
-      {loading ? <LoadingSpinner size={14} /> : <ThumbsUp className="w-3.5 h-3.5" fill={voted ? '#A78BFA' : 'none'} />}
-      <span>{votes}</span>
-    </button>
+    <div className="relative">
+      <button
+        type="button"
+        onClick={vote}
+        disabled={voted || voting}
+        aria-pressed={voted}
+        className={`btn w-full !min-h-[56px] text-base ${voted ? 'btn-line !cursor-default !bg-taxi disabled:!opacity-100' : 'btn-taxi'}`}
+      >
+        {voting ? <LoadingSpinner size={18} /> : <ThumbsUp className="h-5 w-5" fill={voted ? '#0E1B4D' : 'none'} />}
+        {voted ? 'You said me too' : 'Me too'}
+        <span className="ml-1 rounded-full bg-white px-2.5 py-1 font-display text-sm font-extrabold tabular-nums text-ink">{votes}</span>
+      </button>
+      {justVoted && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-2 -top-6 animate-thump rounded-md border-[3px] border-signal px-2 py-0.5 font-display text-lg font-extrabold uppercase text-signal"
+          style={{ letterSpacing: '0.04em' }}
+        >
+          Counted
+        </span>
+      )}
+    </div>
   );
 }

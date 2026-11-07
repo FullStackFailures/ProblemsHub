@@ -1,68 +1,46 @@
 import type { Config } from 'tailwindcss';
 
 const config: Config = {
-  content: [
-    './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/components/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/app/**/*.{js,ts,jsx,tsx,mdx}',
-  ],
+  content: ['./src/**/*.{js,ts,jsx,tsx,mdx}'],
   theme: {
     extend: {
-      screens: {
-        xs: '475px',
-      },
+      screens: { xs: '475px' },
       colors: {
-        primary: {
-          DEFAULT: '#10B981',
-          dark: '#059669',
-          light: '#34D399',
-        },
-        secondary: {
-          DEFAULT: '#3B82F6',
-          dark: '#2563EB',
-          light: '#60A5FA',
-        },
-        accent: {
-          DEFAULT: '#F59E0B',
-          dark: '#D97706',
-          light: '#FBBF24',
-        },
-        forest: {
-          50: '#1a1f1a',
-          100: '#0f1410',
-          900: '#0a0f0a',
-        },
-      },
-      backgroundImage: {
-        'gradient-hero': 'linear-gradient(135deg, #10B981 0%, #3B82F6 100%)',
-        'gradient-card': 'linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(59, 130, 246, 0.05) 100%)',
-      },
-      backdropBlur: {
-        xs: '2px',
-        glass: '12px',
-      },
-      boxShadow: {
-        glass: '0 8px 32px 0 rgba(16, 185, 129, 0.15)',
-        'glass-hover': '0 12px 48px 0 rgba(16, 185, 129, 0.25)',
-        glow: '0 0 20px rgba(16, 185, 129, 0.4)',
-        'glow-sm': '0 0 10px rgba(16, 185, 129, 0.3)',
-      },
-      animation: {
-        float: 'float 60s infinite ease-in-out',
-        'float-slow': 'float 80s infinite ease-in-out',
-        'float-fast': 'float 40s infinite ease-in-out',
-        'bounce-slow': 'bounce 3s infinite',
-        'pulse-slow': 'pulse 4s infinite',
-      },
-      keyframes: {
-        float: {
-          '0%, 100%': { transform: 'translate(0, 0) scale(1)' },
-          '33%': { transform: 'translate(30px, -30px) scale(1.1)' },
-          '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
-        },
+        ink: { DEFAULT: '#0E1B4D', 80: '#2B3869', 60: '#58638C', 40: '#8890AE', 20: '#C3C8D9' },
+        taxi: { DEFAULT: '#FFC800', deep: '#E0AE00', soft: '#FFF3C2' },
+        signal: { DEFAULT: '#E5322D', soft: '#FDE7E6' },
+        leaf: { DEFAULT: '#1E9E5A', soft: '#DDF3E6' },
+        cloud: '#F3F5FB',
+        line: '#DCE0EC',
       },
       fontFamily: {
-        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+        display: ['"Bricolage Grotesque Variable"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['"Instrument Sans Variable"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+      },
+      boxShadow: {
+        stamp: '4px 4px 0 0 #0E1B4D',
+        'stamp-sm': '2px 2px 0 0 #0E1B4D',
+      },
+      keyframes: {
+        settle: {
+          '0%': { transform: 'translateY(-28px) rotate(-6deg)', opacity: '0' },
+          '60%': { transform: 'translateY(4px) rotate(-1deg)', opacity: '1' },
+          '100%': { transform: 'translateY(0) rotate(-2deg)', opacity: '1' },
+        },
+        thump: {
+          '0%': { transform: 'scale(2.2) rotate(-14deg)', opacity: '0' },
+          '55%': { transform: 'scale(0.92) rotate(-14deg)', opacity: '1' },
+          '100%': { transform: 'scale(1) rotate(-14deg)', opacity: '1' },
+        },
+        sheet: {
+          '0%': { transform: 'translateY(100%)' },
+          '100%': { transform: 'translateY(0)' },
+        },
+      },
+      animation: {
+        settle: 'settle .7s cubic-bezier(.2,.8,.3,1) both',
+        thump: 'thump .35s cubic-bezier(.3,1.4,.5,1) both',
+        sheet: 'sheet .28s cubic-bezier(.2,.8,.3,1) both',
       },
     },
   },

@@ -94,3 +94,14 @@ src/
 │   └── utils/               # Rate limiter, validation, masking, timeAgo
 └── types/index.ts           # TypeScript interfaces
 ```
+
+---
+
+## UI rebuild notes
+
+The interface was rebuilt from scratch (layout, colour, type and components). Data models, API routes, voting, comments and the edit-token flow are unchanged.
+
+- **Colours:** taxi yellow `#FFC800`, ink blue `#0E1B4D`, signal red `#E5322D`, leaf green `#1E9E5A`, cloud `#F3F5FB`. Tokens live in `tailwind.config.ts` and `src/app/globals.css`.
+- **Fonts:** Bricolage Grotesque (display) and Instrument Sans (text), self-hosted through `@fontsource-variable/*`. No Google Fonts request.
+- **Shell:** header and footer are in `src/app/layout.tsx`, so every page shares them.
+- **Shared pieces:** `components/ui/Field.tsx` (form fields), `components/problem/useVote.ts` (voting), `components/support/SupportPage.tsx` (bug and suggestion layout).

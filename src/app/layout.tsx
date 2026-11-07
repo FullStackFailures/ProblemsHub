@@ -1,34 +1,33 @@
 import type { Metadata, Viewport } from 'next';
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/instrument-sans';
 import './globals.css';
+import Header from '@/components/layout/Header';
+import Footer from '@/components/layout/Footer';
 import InstallPrompt from '@/components/ui/InstallPrompt';
 import { SITE_URL } from '@/lib/siteUrl';
 
-// Updated Viewport: Locked to 1:1 scale to prevent "Zoom" bugs in Brave/Quetta
 export const viewport: Viewport = {
-  themeColor: '#A78BFA',
+  themeColor: '#FFC800',
   width: 'device-width',
   initialScale: 1,
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'ProblemsHub - Real Problems, Real Solutions',
+  title: {
+    default: 'ProblemsHub: real problems, voted on, ready to be built',
+    template: '%s | ProblemsHub',
+  },
   description:
-    'Where real-world problems meet passionate builders. Share problems, discover opportunities, build solutions.',
-  keywords: 'problems, solutions, startups, builders, ideas, pain points',
+    'Post the problem that keeps annoying you. Others vote "me too". Builders pick the ones worth solving.',
+  keywords: 'problems, startup ideas, builders, pain points, India, validated problems',
   manifest: '/manifest.json',
-  icons: {
-    icon: '/publicicon-192.png', // Point to your icon in the public folder
-    apple: '/publicicon-192.png', // For iOS home screen
-  },
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: 'black-translucent',
-    title: 'ProblemsHub',
-  },
+  icons: { icon: '/publicicon-192.png', apple: '/publicicon-192.png' },
+  appleWebApp: { capable: true, statusBarStyle: 'default', title: 'ProblemsHub' },
   openGraph: {
     title: 'ProblemsHub',
-    description: 'Share real-world problems and discover building opportunities',
+    description: 'Real problems, voted on by the people who face them.',
     url: '/',
     siteName: 'ProblemsHub',
     type: 'website',
@@ -36,19 +35,20 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'ProblemsHub',
-    description: 'Share real-world problems and discover building opportunities',
+    description: 'Real problems, voted on by the people who face them.',
   },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      </head>
-      <body className="antialiased">
-        {children}
+      <body>
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-white">
+          Skip to content
+        </a>
+        <Header />
+        <main id="main">{children}</main>
+        <Footer />
         <InstallPrompt />
       </body>
     </html>

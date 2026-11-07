@@ -1,57 +1,41 @@
-import Navbar from '@/components/layout/Navbar';
-import Footer from '@/components/layout/Footer';
-import BackgroundAnimation from '@/components/layout/BackgroundAnimation';
+import type { Metadata } from 'next';
 import SubmitForm from '@/components/problem/SubmitForm';
-import { Rocket } from 'lucide-react';
+
+export const metadata: Metadata = { title: 'Post a problem' };
+
+const TIPS = [
+  { t: 'Say when it happens', b: 'Describe the moment it bites you and how often it happens.' },
+  { t: 'Say what it costs you', b: 'Time, money or stress. Concrete costs get more me-toos.' },
+  { t: 'Keep the title searchable', b: 'Write it the way someone would type it into a search box.' },
+];
 
 export default function SubmitPage() {
   return (
-    <div className="relative min-h-screen" style={{ background: '#090b14' }}>
-      <BackgroundAnimation />
-      <div className="relative" style={{ zIndex: 1 }}>
-        <Navbar />
-        <main className="max-w-2xl mx-auto px-4 sm:px-6 py-12">
-          {/* Header */}
-          <div className="text-center mb-10">
-            <div
-              className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-5"
-              style={{
-                background: 'linear-gradient(135deg, #A78BFA 0%, #7C3AED 100%)',
-                boxShadow: '0 0 30px rgba(139,92,246,0.4)',
-              }}
-            >
-              <Rocket className="w-7 h-7 text-white" />
-            </div>
-            <h1 className="text-3xl font-extrabold mb-3" style={{ color: '#FFFFFF' }}>
-              Share Your Problem
-            </h1>
-            <p className="text-sm" style={{ color: '#6B7280' }}>
-              No sign-up needed. Your problem goes live instantly and builders can discover it.
-            </p>
-          </div>
+    <div className="lg:grid lg:grid-cols-[5fr_7fr]">
+      <section className="border-b-2 border-ink bg-taxi lg:border-b-0 lg:border-r-2">
+        <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6 lg:sticky lg:top-16 lg:mx-0 lg:max-w-none lg:py-20 lg:pl-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:pr-12">
+          <h1 className="text-[clamp(2.6rem,5.5vw,4.5rem)] font-extrabold leading-[0.98]">Post a problem</h1>
+          <p className="mt-5 text-lg leading-relaxed">
+            It goes live straight away. No sign-up, no approval queue. Builders and people who share the problem can find it.
+          </p>
 
-          {/* Tips */}
-          <div
-            className="glass-card p-4 mb-8 text-sm"
-            style={{ borderColor: 'rgba(96, 165, 250, 1)', background: 'rgba(59,130,246,0.15)', }}
-          >
-            <p className="font-semibold mb-1" style={{ color: '#60A5FA' }}>
-              💡 Tips for a great problem post
-            </p>
-            <ul className="space-y-1 text-xs" style={{ color: '#9CA3AF' }}>
-              <li>• Be specific — describe <em>when</em> and <em>how often</em> it happens</li>
-              <li>• Explain the real impact on your life or business</li>
-              <li>• Keep the title short and searchable</li>
-            </ul>
-          </div>
+          <h2 className="mt-10 font-sans text-base font-extrabold" style={{ letterSpacing: 0 }}>What makes a good post</h2>
+          <ul className="mt-4 space-y-5">
+            {TIPS.map((tip) => (
+              <li key={tip.t} className="border-l-4 border-ink pl-4">
+                <p className="font-bold">{tip.t}</p>
+                <p className="mt-0.5 text-[0.97rem] text-ink-80">{tip.b}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
-          {/* Form card */}
-          <div className="glass-card p-6 sm:p-8">
-            <SubmitForm />
-          </div>
-        </main>
-        <Footer />
-      </div>
+      <section className="bg-white">
+        <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6 lg:mx-0 lg:py-20 lg:pl-12 lg:pr-8">
+          <SubmitForm />
+        </div>
+      </section>
     </div>
   );
 }

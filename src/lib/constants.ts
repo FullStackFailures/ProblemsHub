@@ -24,34 +24,10 @@ export const CATEGORIES = [
 export const CATEGORY_VALUES = CATEGORIES.map(c => c.value) as string[];
 
 export const STATUS_CONFIG = {
-  active: {
-    label: 'ACTIVE',
-    color: '#EF4444',
-    bg: 'rgba(239, 68, 68, 0.1)',
-    border: 'rgba(239, 68, 68, 0.3)',
-    dot: '🔴',
-  },
-  building: {
-    label: 'BEING BUILT',
-    color: '#F59E0B',
-    bg: 'rgba(245, 158, 11, 0.1)',
-    border: 'rgba(245, 158, 11, 0.3)',
-    dot: '🟡',
-  },
-  solved: {
-    label: 'SOLVED',
-    color: '#10B981',
-    bg: 'rgba(16, 185, 129, 0.1)',
-    border: 'rgba(16, 185, 129, 0.3)',
-    dot: '🟢',
-  },
-  closed: {
-    label: 'CLOSED',
-    color: '#6B7280',
-    bg: 'rgba(107, 114, 128, 0.1)',
-    border: 'rgba(107, 114, 128, 0.3)',
-    dot: '⚫',
-  },
+  active: { label: 'Open', color: '#B3201C', bg: '#FDE7E6', border: '#F3B4B2' },
+  building: { label: 'Being built', color: '#6B5200', bg: '#FFF3C2', border: '#F0D369' },
+  solved: { label: 'Solved', color: '#0F6B3A', bg: '#DDF3E6', border: '#9FD8B7' },
+  closed: { label: 'Closed', color: '#58638C', bg: '#E8EBF4', border: '#C3C8D9' },
 } as const;
 
 export const RATE_LIMITS = {
@@ -61,7 +37,7 @@ export const RATE_LIMITS = {
 };
 
 export const SORT_OPTIONS = [
-  { value: 'newest', label: 'Most Recent' },
-  { value: 'votes', label: 'Most Voted' },
-  { value: 'comments', label: 'Most Discussed' },
+  { value: 'newest', label: 'Newest' },
+  { value: 'votes', label: 'Most me-toos' },
+  { value: 'comments', label: 'Most discussed' },
 ];

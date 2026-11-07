@@ -1,8 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Navbar from '@/components/layout/Navbar';
-import BackgroundAnimation from '@/components/layout/BackgroundAnimation';
 
 type Submission = {
   _id: string;
@@ -106,148 +104,104 @@ export default function AdminPage() {
 
   const currentItems = submissions.filter((item) => item.kind === activeType);
 
-  const statusColor = (status: Submission['status']) => {
-    if (status === 'new') return 'text-yellow-400 border-yellow-400/30';
-    if (status === 'reviewed') return 'text-blue-400 border-blue-400/30';
-    if (status === 'resolved') return 'text-green-400 border-green-400/30';
-    return 'text-gray-400';
+  const STATUS_STYLE: Record<Submission['status'], string> = {
+    new: 'bg-taxi text-ink',
+    reviewed: 'bg-cloud text-ink',
+    resolved: 'bg-leaf-soft text-[#0F6B3A]',
   };
 
   const renderCard = (item: Submission) => (
-    <div key={item._id} className="glass-card p-5">
-      <div className="flex justify-between items-start mb-3 gap-3">
-        <div>
-          <h3 className="text-lg font-semibold text-white">{item.title}</h3>
-          <p className="text-xs mt-1 text-[#6B7280]">
-            Submitted: {new Date(item.createdAt).toLocaleString()}
-          </p>
+    <li key={item._id} className="border-2 border-ink bg-white p-5 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="font-display text-xl font-extrabold leading-snug">{item.title}</h3>
+          <p className="mt-1 text-sm text-ink-60">Sent {new Date(item.createdAt).toLocaleString('en-IN')}</p>
         </div>
-
-        <span className={`text-xs px-2 py-1 rounded-full border ${statusColor(item.status)}`}>
-          {item.status}
-        </span>
+        <span className={`rounded-full px-3 py-1 text-sm font-bold capitalize ${STATUS_STYLE[item.status]}`}>{item.status}</span>
       </div>
 
-      <div className="grid gap-2 text-sm mb-4">
+      <dl className="mt-5 grid gap-3 sm:grid-cols-2">
         {Object.entries(item.payload).map(([key, value]) => (
-          <div key={key} className="bg-white/5 border border-white/10 rounded-lg p-3">
-            <span className="text-gray-400 text-xs block mb-1">{key}</span>
-            <span className="text-[#F3E8FF] break-words">{value}</span>
+          <div key={key} className="rounded-lg bg-cloud p-3">
+            <dt className="text-xs font-bold capitalize text-ink-60">{key}</dt>
+            <dd className="mt-0.5 break-words text-[0.95rem]">{value || 'Not provided'}</dd>
           </div>
         ))}
+      </dl>
+
+      <div className="mt-5 flex flex-wrap gap-2">
+        <button type="button" onClick={() => updateStatus(item._id, 'reviewed')} className="btn btn-line !min-h-[40px] !px-4 text-sm">Mark reviewed</button>
+        <button type="button" onClick={() => updateStatus(item._id, 'resolved')} className="btn btn-line !min-h-[40px] !px-4 text-sm">Mark resolved</button>
+        <button type="button" onClick={() => deleteSubmission(item._id)} className="btn !min-h-[40px] !border-signal !px-4 text-sm !text-signal hover:!bg-signal-soft">Delete</button>
       </div>
-
-      <div className="flex flex-wrap gap-2">
-        <button
-          onClick={() => updateStatus(item._id, 'reviewed')}
-          className="glass-button text-xs px-3 py-1 rounded-lg"
-        >
-          Mark Reviewed
-        </button>
-
-        <button
-          onClick={() => updateStatus(item._id, 'resolved')}
-          className="glass-button text-xs px-3 py-1 rounded-lg"
-        >
-          Mark Resolved
-        </button>
-
-        <button
-          onClick={() => deleteSubmission(item._id)}
-          className="text-xs px-3 py-1 rounded-lg border border-red-500/40 text-red-400 hover:bg-red-500/10"
-        >
-          Delete
-        </button>
-      </div>
-    </div>
+    </li>
   );
 
   if (!authenticated) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4 bg-[#090b14]">
-        <div className="glass-card p-6 w-full max-w-sm text-center">
-          <h1 className="text-xl font-bold mb-4 text-white">Admin Access</h1>
-
-          <input
-            type="password"
-            placeholder="Enter password"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            className="glass-input mb-3"
-          />
-
-          {error && <p className="text-red-400 text-sm mb-2">{error}</p>}
-
-          <button
-            onClick={handleLogin}
-            className="glass-button-primary w-full py-2 rounded-xl"
+      <div className="bg-cloud">
+        <div className="mx-auto max-w-md px-4 py-20 sm:px-6 md:py-28">
+          <h1 className="text-4xl font-extrabold">Admin</h1>
+          <p className="mt-2 text-ink-80">Enter the password to review bug reports and suggestions.</p>
+          <form
+            onSubmit={(e) => { e.preventDefault(); handleLogin(); }}
+            className="mt-8 space-y-4 border-2 border-ink bg-white p-6 shadow-stamp"
           >
-            Enter
-          </button>
+            <div>
+              <label htmlFor="admin-pass" className="mb-1.5 block text-sm font-bold">Password</label>
+              <input id="admin-pass" type="password" value={input} onChange={(e) => setInput(e.target.value)} autoComplete="current-password" className="field" />
+              {error && <p role="alert" className="mt-1.5 text-sm font-medium text-signal">{error}</p>}
+            </div>
+            <button type="submit" className="btn btn-ink w-full">Enter</button>
+          </form>
         </div>
       </div>
     );
   }
 
+  const bugCount = submissions.filter((s) => s.kind === 'bug').length;
+  const reqCount = submissions.filter((s) => s.kind === 'request').length;
+  const tabs = [
+    { key: 'bug' as const, label: 'Bug reports', n: bugCount },
+    { key: 'request' as const, label: 'Suggestions', n: reqCount },
+  ];
+
   return (
-    <div className="relative min-h-screen bg-[#090b14] text-white">
-      <BackgroundAnimation />
-      <div className="relative z-10">
-        <Navbar />
+    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-[clamp(2.2rem,5vw,3.5rem)] font-extrabold">Admin</h1>
+          <p className="mt-2 text-ink-80">Review bug reports and suggestions from users.</p>
+        </div>
+        <button type="button" onClick={handleLogout} className="btn btn-line !min-h-[40px] text-sm">Log out</button>
+      </div>
 
-        <main className="max-w-6xl mx-auto px-4 py-8">
-          <div className="flex justify-between items-center mb-8">
-            <div>
-              <h1 className="text-2xl font-bold text-white">Admin Dashboard</h1>
-              <p className="text-sm text-gray-500">
-                Review bug reports and change requests
-              </p>
-            </div>
-
-            <button onClick={handleLogout} className="glass-button px-4 py-2 text-sm rounded-xl">
-              Logout
-            </button>
-          </div>
-
-          {/* TYPE TOGGLES */}
-          <div className="flex flex-wrap gap-3 mb-6">
+      <div role="tablist" aria-label="Submission type" className="mt-8 flex gap-2 border-b-2 border-ink">
+        {tabs.map((t) => {
+          const on = activeType === t.key;
+          return (
             <button
-              onClick={() => setActiveType('bug')}
-              className={`px-4 py-2 rounded-xl text-sm font-semibold border transition-all ${
-                activeType === 'bug'
-                  ? 'bg-violet-500/15 border-violet-500/40 text-violet-400'
-                  : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/10'
-              }`}
+              key={t.key}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              onClick={() => setActiveType(t.key)}
+              className={`-mb-[2px] border-2 border-b-0 px-5 py-3 font-bold ${on ? 'border-ink bg-taxi' : 'border-transparent hover:bg-cloud'}`}
             >
-              Bug Reports ({submissions.filter((s) => s.kind === 'bug').length})
+              {t.label} ({t.n})
             </button>
+          );
+        })}
+      </div>
 
-            <button
-              onClick={() => setActiveType('request')}
-              className={`px-4 py-2 rounded-xl text-sm font-semibold border transition-all ${
-                activeType === 'request'
-                  ? 'bg-blue-500/15 border-blue-500/40 text-blue-400'
-                  : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/10'
-              }`}
-            >
-              Change Requests ({submissions.filter((s) => s.kind === 'request').length})
-            </button>
-          </div>
-
-          {loading ? (
-            <div className="glass-card p-6 text-center text-gray-400">
-              Loading...
-            </div>
-          ) : currentItems.length === 0 ? (
-            <div className="glass-card p-6 text-center text-gray-500">
-              No {activeType === 'bug' ? 'bug reports' : 'change requests'} yet.
-            </div>
-          ) : (
-            <div className="grid gap-4">
-              {currentItems.map(renderCard)}
-            </div>
-          )}
-        </main>
+      <div className="mt-8">
+        {loading ? (
+          <p className="py-12 text-ink-60">Loading…</p>
+        ) : currentItems.length === 0 ? (
+          <p className="py-12 text-lg text-ink-80">No {activeType === 'bug' ? 'bug reports' : 'suggestions'} yet.</p>
+        ) : (
+          <ul className="space-y-5">{currentItems.map(renderCard)}</ul>
+        )}
       </div>
     </div>
   );

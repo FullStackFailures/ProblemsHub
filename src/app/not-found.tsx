@@ -1,31 +1,15 @@
 import Link from 'next/link';
-import { Layers } from 'lucide-react';
 
 export default function NotFound() {
   return (
-    <div
-      className="min-h-screen flex items-center justify-center px-4"
-      style={{ background: '#090b14' }}
-    >
-      <div className="glass-card p-10 text-center max-w-md">
-        <div
-          className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-5"
-          style={{ background: 'rgba(139,92,246,0.1)', border: '1px solid rgba(139,92,246,0.3)' }}
-        >
-          <Layers className="w-8 h-8" style={{ color: '#A78BFA' }} />
-        </div>
-        <h1 className="text-5xl font-extrabold mb-3" style={{ color: '#A78BFA' }}>404</h1>
-        <p className="text-lg font-semibold mb-2" style={{ color: '#FFFFFF' }}>Page not found</p>
-        <p className="text-sm mb-8" style={{ color: '#6B7280' }}>
-          The page you&apos;re looking for doesn&apos;t exist or has been removed.
-        </p>
-        <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <Link href="/" className="glass-button-primary px-6 py-3 rounded-xl text-sm font-semibold">
-            Go Home
-          </Link>
-          <Link href="/problems" className="glass-button px-6 py-3 rounded-xl text-sm font-semibold">
-            Browse Problems
-          </Link>
+    <div className="bg-taxi">
+      <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 md:py-32 lg:px-8">
+        <p className="font-display text-[clamp(6rem,22vw,16rem)] font-extrabold leading-[0.8]">404</p>
+        <h1 className="mt-8 text-[clamp(2rem,5vw,3.5rem)] font-extrabold">That page isn’t here.</h1>
+        <p className="mt-4 max-w-lg text-lg">The link may be old or mistyped, or the problem was removed.</p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link href="/problems" className="btn btn-ink">Browse problems</Link>
+          <Link href="/" className="btn btn-line">Go to home</Link>
         </div>
       </div>
     </div>

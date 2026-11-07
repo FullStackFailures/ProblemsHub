@@ -4,12 +4,16 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Mail, Phone, Instagram, ChevronDown, Rocket } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { problemSchema, ProblemInput } from '@/lib/utils/validation';
 import { CATEGORIES } from '@/lib/constants';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import { HoverButton } from '@/components/ui/hover-glow-button';
+import { Field, Notice } from '@/components/ui/Field';
+
+const CONTACTS = [
+  { value: 'email', label: 'Email', placeholder: 'you@example.com' },
+  { value: 'phone', label: 'Phone', placeholder: '+91 98765 43210' },
+  { value: 'instagram', label: 'Instagram', placeholder: '@yourusername' },
+] as const;
 
 export default function SubmitForm() {
   const router = useRouter();
@@ -47,16 +51,9 @@ export default function SubmitForm() {
     loadFp();
   }, []);
 
-  const contactPlaceholders: Record<string, string> = {
-    email: 'you@example.com',
-    phone: '+91 9876543210',
-    instagram: '@yourusername',
-  };
-
   const onSubmit = async (data: ProblemInput) => {
     setSubmitting(true);
     setServerError('');
-
     try {
       const res = await fetch('/api/problems', {
         method: 'POST',
@@ -64,213 +61,110 @@ export default function SubmitForm() {
         body: JSON.stringify({ ...data, fingerprint, honeypot: '' }),
       });
       const result = await res.json();
-
       if (result.success) {
-        router.push(
-          `/submit/success?id=${result.data.problemId}&token=${result.data.editToken}`
-        );
+        router.push(`/submit/success?id=${result.data.problemId}&token=${result.data.editToken}`);
       } else {
         setServerError(result.error || 'Submission failed. Please try again.');
       }
     } catch {
-      setServerError('Network error. Please check your connection and try again.');
+      setServerError('Network error. Check your connection and try again.');
     } finally {
       setSubmitting(false);
     }
   };
 
-  const fieldLabel = (text: string, required?: boolean) => (
-    <label className="block text-sm font-semibold mb-2" style={{ color: '#E9D5FF' }}>
-      {text}
-      {required && <span style={{ color: '#EF4444' }}> *</span>}
-    </label>
-  );
-
-  const errorMsg = (msg?: string) =>
-    msg ? (
-      <p className="text-xs mt-1.5 flex items-center gap-1" style={{ color: '#EF4444' }}>
-        ⚠ {msg}
-      </p>
-    ) : null;
+  const current = CONTACTS.find((c) => c.value === contactType) ?? CONTACTS[0];
 
   return (
     <form
-  onSubmit={(e) => {
-    e.preventDefault();              // 🚫 stop default form submit
-    handleSubmit(onSubmit)(e);       // ✅ run your react-hook-form submit
-}} className="space-y-6">
-      {/* Honeypot */}
-      <input type="text" {...register('honeypot')} style={{ display: 'none' }} tabIndex={-1} autoComplete="off" />
+      onSubmit={(e) => {
+        e.preventDefault();
+        handleSubmit(onSubmit)(e);
+      }}
+      className="space-y-8"
+      noValidate
+    >
+      <input type="text" {...register('honeypot')} style={{ display: 'none' }} tabIndex={-1} autoComplete="off" aria-hidden="true" />
 
-      {/* Name */}
-      <div>
-        {fieldLabel('Your Name', true)}
-        <input
-          {...register('name')}
-          placeholder="John Doe"
-          className="glass-input"
-          maxLength={50}
-        />
-        {errorMsg(errors.name?.message)}
-      </div>
+      <Field label="Your name" htmlFor="f-name" required error={errors.name?.message}>
+        <input id="f-name" {...register('name')} placeholder="Riya Sharma" className="field" maxLength={50} autoComplete="name" aria-invalid={!!errors.name} />
+      </Field>
 
-      {/* Contact Method */}
-      <div>
-        {fieldLabel('How can builders reach you?', true)}
-        <div className="grid grid-cols-3 gap-3 mb-3">
-          {(['email', 'phone', 'instagram'] as const).map((type) => {
-            const icons = { email: Mail, phone: Phone, instagram: Instagram };
-            const Icon = icons[type];
-            const labels = { email: 'Email', phone: 'Phone', instagram: 'Instagram' };
-            const selected = contactType === type;
+      <Field
+        label="Problem title"
+        htmlFor="f-title"
+        required
+        hint="One clear sentence. 10 to 100 characters."
+        error={errors.title?.message}
+        counter={<span className={title.length > 90 ? 'font-bold text-signal' : ''}>{title.length}/100</span>}
+      >
+        <input id="f-title" {...register('title')} placeholder="Why can’t I compare local electrician prices before booking?" className="field" maxLength={100} aria-invalid={!!errors.title} />
+      </Field>
 
+      <Field label="Category" htmlFor="f-category" required error={errors.category?.message}>
+        <select id="f-category" {...register('category')} className="field" aria-invalid={!!errors.category}>
+          <option value="">Choose a category</option>
+          {CATEGORIES.map((cat) => (
+            <option key={cat.value} value={cat.value}>{cat.label}</option>
+          ))}
+        </select>
+      </Field>
+
+      <Field
+        label="Describe the problem"
+        htmlFor="f-desc"
+        required
+        hint="When does it happen, how often, and what does it cost you?"
+        error={errors.description?.message}
+        counter={`${description.length} characters`}
+      >
+        <textarea id="f-desc" {...register('description')} className="field min-h-[160px]" aria-invalid={!!errors.description} />
+      </Field>
+
+      <Field
+        label="Got an idea for a fix?"
+        htmlFor="f-idea"
+        error={errors.solutionIdea?.message}
+        counter={<span className={solutionIdea.length > 450 ? 'font-bold text-signal' : ''}>{solutionIdea.length}/500</span>}
+      >
+        <textarea id="f-idea" {...register('solutionIdea')} className="field min-h-[100px]" maxLength={500} />
+      </Field>
+
+      <fieldset>
+        <legend className="mb-1.5 text-[0.95rem] font-bold">How can builders reach you? <span className="text-signal" aria-hidden="true">*</span></legend>
+        <p className="mb-3 text-sm text-ink-60">This is shown publicly on your post.</p>
+        <div role="radiogroup" className="mb-3 grid grid-cols-3 gap-2">
+          {CONTACTS.map((c) => {
+            const on = contactType === c.value;
             return (
               <button
-                key={type}
+                key={c.value}
                 type="button"
-                onClick={() => { setValue('contactType', type); setValue('contact', ''); }}
-                className="glass-card p-3 flex flex-col items-center gap-2 transition-all"
-                style={{
-                  border: selected
-                    ? '1px solid rgba(139,92,246,0.6)'
-                    : '1px solid rgba(139,92,246,0.15)',
-                  background: selected ? 'rgba(139,92,246,0.12)' : 'rgba(139,92,246,0.03)',
-                  cursor: 'pointer',
-                }}
+                role="radio"
+                aria-checked={on}
+                onClick={() => { setValue('contactType', c.value); setValue('contact', ''); }}
+                className={`min-h-[46px] rounded-lg border-2 border-ink px-3 text-[0.95rem] font-bold transition-colors ${on ? 'bg-ink text-white' : 'bg-white hover:bg-taxi'}`}
               >
-                <Icon className="w-5 h-5" style={{ color: selected ? '#A78BFA' : '#6B7280' }} />
-                <span className="text-xs font-semibold" style={{ color: selected ? '#A78BFA' : '#6B7280' }}>
-                  {labels[type]}
-                </span>
+                {c.label}
               </button>
             );
           })}
         </div>
-        <input
-          {...register('contact')}
-          placeholder={contactPlaceholders[contactType]}
-          className="glass-input"
-        />
-        {errorMsg(errors.contact?.message)}
-      </div>
+        <label htmlFor="f-contact" className="sr-only">{current.label}</label>
+        <input id="f-contact" {...register('contact')} placeholder={current.placeholder} className="field" aria-invalid={!!errors.contact} inputMode={contactType === 'phone' ? 'tel' : contactType === 'email' ? 'email' : 'text'} />
+        {errors.contact?.message && <p role="alert" className="mt-1.5 text-sm font-medium text-signal">{errors.contact.message}</p>}
+      </fieldset>
 
-      {/* Category */}
-      <div>
-        {fieldLabel('Category', true)}
-        <div className="relative">
-          <select
-            {...register('category')}
-            className="glass-input appearance-none pr-10"
-          >
-            <option value="">Select a category...</option>
-            {CATEGORIES.map((cat) => (
-              <option key={cat.value} value={cat.value}>
-                {cat.icon} {cat.label}
-              </option>
-            ))}
-          </select>
-          <ChevronDown
-            className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none"
-            style={{ color: '#6B7280' }}
-          />
-        </div>
-        {errorMsg(errors.category?.message)}
-      </div>
+      {serverError && <Notice tone="error">{serverError}</Notice>}
 
-      {/* Title */}
       <div>
-        {fieldLabel('Problem Title', true)}
-        <input
-          {...register('title')}
-          placeholder="Keep it short and clear"
-          className="glass-input"
-          maxLength={100}
-        />
-        <div className="flex justify-between items-center mt-1">
-          {errorMsg(errors.title?.message)}
-          <span className="text-xs ml-auto" style={{ color: title.length > 90 ? '#F59E0B' : '#4B5563' }}>
-            {title.length}/100
-          </span>
-        </div>
-      </div>
-
-      {/* Description */}
-      <div>
-        {fieldLabel('Describe the Problem', true)}
-        <textarea
-          {...register('description')}
-          placeholder="Explain in detail — when does it happen, how often, what impact does it have? No character limit."
-          className="glass-textarea"
-          style={{ minHeight: '140px' }}
-        />
-        {errorMsg(errors.description?.message)}
-        <p className="text-xs mt-1" style={{ color: '#4B5563' }}>
-          {description.length} characters
+        <button type="submit" disabled={submitting} className="btn btn-ink !min-h-[54px] w-full text-base">
+          {submitting ? <><LoadingSpinner size={18} /> Publishing</> : 'Publish problem'}
+        </button>
+        <p className="mt-4 text-sm text-ink-60">
+          You can post up to 3 problems an hour. By publishing, you agree to show your post and contact details publicly.
         </p>
       </div>
-
-      {/* Solution Idea */}
-      <div>
-        {fieldLabel('Got a Solution Idea? (Optional)')}
-        <textarea
-          {...register('solutionIdea')}
-          placeholder="Share your thoughts on how to fix this..."
-          className="glass-textarea"
-          style={{ minHeight: '90px' }}
-          maxLength={500}
-        />
-        {errorMsg(errors.solutionIdea?.message)}
-        <span className="text-xs" style={{ color: solutionIdea.length > 450 ? '#F59E0B' : '#4B5563' }}>
-          {solutionIdea.length}/500
-        </span>
-      </div>
-
-      {/* Server error */}
-      {serverError && (
-        <div
-          className="p-4 rounded-xl text-sm"
-          style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', color: '#EF4444' }}
-        >
-          {serverError}
-        </div>
-      )}
-
-      {/* Rate limit notice */}
-      <div
-        className="flex items-center justify-center gap-2 py-2 px-4 rounded-xl text-xs"
-        style={{
-          background: 'rgba(59,130,246,0.15)',
-          border: '1px solid rgba(96, 165, 250, 1)',
-          color: '#6B7280',
-        }}
-      >
-        <span style={{ color: '#60A5FA' }}>⏱</span>
-        Each user can publish up to <strong style={{ color: '#60A5FA', margin: '0 3px' }}>3 problems per hour</strong>
-      </div>
-
-      {/* Submit */}
-      <HoverButton
-        onClick={handleSubmit(onSubmit)}
-        disabled={submitting}
-        glowColor="#A78BFA"
-        backgroundColor="rgba(139,92,246,0.05)"
-      >
-        {submitting ? (
-          <div className="flex items-center gap-2">
-            <LoadingSpinner size={18} />
-            <span>Publishing...</span>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2">
-            <Rocket className="w-5 h-5" />
-            <span>PUBLISH PROBLEM</span>
-          </div>
-        )}
-      </HoverButton>
-
-      <p className="text-xs text-center" style={{ color: '#4B5563' }}>
-        By submitting, you agree to share your problem & contact information publicly.
-      </p>
     </form>
   );
 }

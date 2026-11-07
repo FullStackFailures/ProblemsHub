@@ -162,35 +162,22 @@ export default function InstallPrompt() {
               width: 'min(420px, calc(100vw - 32px))',
             }}
           >
-            <div
-              className="relative overflow-hidden rounded-2xl p-4 flex items-center gap-4 border"
-              style={{
-                background:    'rgba(9, 11, 20, 0.75)',
-                backdropFilter: 'blur(22px)',
-                borderColor:   'rgba(139,92,246,0.3)',
-                boxShadow:     '0 20px 50px rgba(0,0,0,0.5)',
-              }}
-            >
-              <div className="absolute inset-0 bg-gradient-to-br from-violet-500/10 to-transparent pointer-events-none" />
-
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-violet-500 flex-shrink-0">
-                <Download className="w-5 h-5 text-white" />
+            <div className="flex items-center gap-4 border-2 border-ink bg-white p-4 shadow-stamp">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-taxi">
+                <Download className="h-5 w-5 text-ink" />
               </div>
 
-              <div className="flex-1 min-w-0">
-                <p className="text-white font-bold text-sm truncate">Install ProblemsHub</p>
-                <p className="text-xs text-gray-400">Make it easier to Access</p>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-bold text-ink">Install ProblemsHub</p>
+                <p className="text-xs text-ink-60">Open it from your home screen.</p>
               </div>
 
-              <button
-                onClick={handleInstall}
-                className="bg-violet-500 text-white px-3 py-1 rounded-lg text-xs flex-shrink-0"
-              >
+              <button onClick={handleInstall} className="btn btn-ink !min-h-[36px] !px-4 text-xs">
                 Install
               </button>
 
-              <button onClick={handleDismiss} className="flex-shrink-0">
-                <X className="w-4 h-4 text-gray-400" />
+              <button onClick={handleDismiss} aria-label="Dismiss" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-cloud">
+                <X className="h-4 w-4 text-ink" />
               </button>
             </div>
           </motion.div>
@@ -220,10 +207,8 @@ export default function InstallPrompt() {
               width:  'fit-content',
               height: FAB_HEIGHT,
               zIndex: 9999,
-              background:           'rgba(10, 25, 20, 0.75)',
-              backdropFilter:       'blur(20px) saturate(180%)',
-              WebkitBackdropFilter: 'blur(20px) saturate(180%)',
-              boxShadow:            '0 10px 30px rgba(0,0,0,0.4), 0 0 15px rgba(139,92,246,0.2)',
+              background: '#FFC800',
+              boxShadow: '3px 3px 0 0 #0E1B4D',
             }}
 
             // Drag config
@@ -233,16 +218,11 @@ export default function InstallPrompt() {
             onDragEnd={handleFabDragEnd}
             onClick={handleInstall}
 
-            className="flex items-center justify-center gap-3 rounded-full border border-white/20 px-5 py-3 cursor-grab active:cursor-grabbing hover:bg-white/10 transition-colors select-none"
+            className="flex cursor-grab select-none items-center justify-center gap-3 rounded-full border-2 border-ink px-5 py-3 active:cursor-grabbing"
           >
-            <div
-              className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
-              style={{ background: 'linear-gradient(135deg,#A78BFA,#7C3AED)' }}
-            >
-              <Download className="w-4 h-4 text-white" />
-            </div>
-            <span className="text-sm font-bold text-white tracking-tight whitespace-nowrap pr-1">
-              Install as WebApp
+            <Download className="h-5 w-5 text-ink" />
+            <span className="whitespace-nowrap pr-1 text-sm font-bold text-ink">
+              Install app
             </span>
           </motion.button>
         )}
