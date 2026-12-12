@@ -6,7 +6,7 @@
 
 A public list of real problems, voted on by the people who face them, for builders who want to make something people need.
 
-[**Live site**](https://problemshub.vercel.app) · [Report a bug](https://problemshub.vercel.app/report-issue) · [Suggest a change](https://problemshub.vercel.app/request-changes)
+[**Visit Website**](https://problemshub.vercel.app) · [Report a bug](https://problemshub.vercel.app/report-issue) · [Suggest a change](https://problemshub.vercel.app/request-changes)
 
 ![Next.js](https://img.shields.io/badge/Next.js-14-0E1B4D?logo=nextdotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-0E1B4D?logo=typescript&logoColor=white)
